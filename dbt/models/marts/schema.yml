@@ -1,0 +1,25 @@
+version: 2
+
+models:
+  - name: fct_customer_profitability
+    description: Invoice-level fact table with account attributes, AR, and gross margin.
+    columns:
+      - name: invoice_id
+        tests:
+          - not_null
+          - unique
+      - name: account_id
+        tests:
+          - not_null
+      - name: invoice_amount
+        tests:
+          - not_null
+  - name: mart_marketing_roi
+    description: Campaign-level marketing ROI model using first-touch attribution.
+    columns:
+      - name: campaign_id
+        tests:
+          - not_null
+      - name: channel
+        tests:
+          - not_null

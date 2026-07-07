@@ -1,0 +1,21 @@
+sources:
+  raw.crm_accounts:
+    loaded_at_field: _loaded_at_utc
+    warn_after_hours: 18
+    error_after_hours: 36
+  raw.crm_opportunities:
+    loaded_at_field: _loaded_at_utc
+    warn_after_hours: 18
+    error_after_hours: 36
+  raw.erp_invoices:
+    loaded_at_field: _loaded_at_utc
+    warn_after_hours: 24
+    error_after_hours: 48
+  raw.marketing_touches:
+    loaded_at_field: _loaded_at_utc
+    warn_after_hours: 24
+    error_after_hours: 48
+
+notes:
+  - dbt source freshness is the source of truth in production.
+  - This YAML is kept for analysts reviewing the SLA without opening dbt files.

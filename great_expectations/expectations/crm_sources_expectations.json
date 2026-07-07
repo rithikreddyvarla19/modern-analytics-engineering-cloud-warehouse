@@ -1,0 +1,24 @@
+{
+  "expectation_suite_name": "crm_erp_finance_marketing_sources",
+  "meta": {
+    "notes": "Documentation-grade Great Expectations suite mirrored by data_quality/run_quality_checks.py for local execution."
+  },
+  "expectations": [
+    {
+      "expectation_type": "expect_column_values_to_not_be_null",
+      "kwargs": {"column": "account_id"}
+    },
+    {
+      "expectation_type": "expect_column_values_to_be_unique",
+      "kwargs": {"column": "account_id"}
+    },
+    {
+      "expectation_type": "expect_column_values_to_be_between",
+      "kwargs": {"column": "probability", "min_value": 0, "max_value": 1}
+    },
+    {
+      "expectation_type": "expect_column_pair_values_a_to_be_greater_than_b",
+      "kwargs": {"column_A": "invoice_amount", "column_B": "amount_paid", "or_equal": true}
+    }
+  ]
+}

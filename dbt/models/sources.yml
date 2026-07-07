@@ -1,0 +1,16 @@
+version: 2
+
+sources:
+  - name: raw
+    database: ANALYTICS_WAREHOUSE
+    schema: RAW
+    loaded_at_field: _loaded_at_utc
+    freshness:
+      warn_after: {count: 18, period: hour}
+      error_after: {count: 36, period: hour}
+    tables:
+      - name: crm_accounts
+      - name: crm_opportunities
+      - name: erp_invoices
+      - name: finance_gl_summary
+      - name: marketing_touches
