@@ -1,8 +1,6 @@
 # modern-analytics-engineering-cloud-warehouse
 
-Cloud data warehouse and analytics engineering project for CRM, ERP, finance, and marketing data. The repo shows how I would move from raw operational extracts to governed marts with dbt tests, source freshness checks, incremental loading, Terraform-managed Snowflake objects, and Power BI semantic model documentation.
-
-This is a standalone GitHub-ready repository, separate from the other projects.
+Reference implementation for customer revenue attribution and profitability marts. The locally tested path covers synthetic source generation, validation, and attribution logic. Snowflake, dbt, Spark, Airflow, and Terraform files define deployment boundaries but require their own environments.
 
 ## Business Problem
 
@@ -45,6 +43,14 @@ Local synthetic defaults:
 
 The row counts are intentionally modest for laptop runs. The ELT code uses watermarks and partitioned parquet so it can be lifted into a managed Spark job with larger files.
 
+## Design choices and constraints
+
+- Pandas is used for local fixtures because they fit in memory and make reconciliation failures easy to inspect. Spark is an optional execution path for larger extracts.
+- No live Snowflake account or Airflow environment is provisioned by this repository. Those assets require credentials and integration testing in the target environment.
+- Incremental Spark loads use source watermarks and overwrite local targets; they are not a transactional CDC implementation.
+- Attribution uses a closed 90-day window with deterministic earliest-touch tie breaking.
+- Local generated data and warehouse output are disposable and excluded from version control.
+
 ## Repository Layout
 
 ```text
@@ -66,7 +72,7 @@ The row counts are intentionally modest for laptop runs. The ELT code uses water
 ```bash
 python -m venv .venv
 source .venv/bin/activate  # Windows: .venv\Scripts\activate
-pip install -r requirements.txt
+pip install -e ".[dev]"
 ```
 
 Generate synthetic source extracts:
