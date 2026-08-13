@@ -1,5 +1,7 @@
 import pandas as pd
 
+from analytics.attribution import eligible_first_touch
+
 
 def test_first_touch_window_uses_90_days_before_opportunity_creation():
     opportunity_created = pd.Timestamp("2026-04-15")
@@ -10,10 +12,12 @@ def test_first_touch_window_uses_90_days_before_opportunity_creation():
         }
     )
 
-    eligible = touches.loc[
-        (touches["touch_date"] >= opportunity_created - pd.Timedelta(days=90))
-        & (touches["touch_date"] <= opportunity_created)
-    ].sort_values("touch_date")
+    first = eligible_first_touch(touches, opportunity_created)
 
-    assert eligible.iloc[0]["campaign_id"] == "VALID_FIRST"
-    assert "OLD" not in set(eligible["campaign_id"])
+    assert first is not None
+    assert first["campaign_id"] == "VALID_FIRST"
+
+
+def test_first_touch_returns_none_without_eligible_rows():
+    touches = pd.DataFrame({"campaign_id": ["OLD"], "touch_date": ["2025-01-01"]})
+    assert eligible_first_touch(touches, pd.Timestamp("2026-04-15")) is None

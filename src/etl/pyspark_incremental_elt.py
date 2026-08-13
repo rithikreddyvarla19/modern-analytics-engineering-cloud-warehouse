@@ -4,7 +4,6 @@ from pathlib import Path
 from pyspark.sql import DataFrame, SparkSession
 from pyspark.sql.functions import col, current_timestamp, lit, to_timestamp
 
-
 PROJECT_ROOT = Path(__file__).resolve().parents[2]
 RAW_DIR = PROJECT_ROOT / "sample_data" / "generated" / "raw"
 WAREHOUSE_DIR = PROJECT_ROOT / "warehouse"
@@ -33,7 +32,9 @@ def save_watermark(table_name: str, value: str) -> None:
     path.write_text(json.dumps({"max_watermark": value}, indent=2))
 
 
-def apply_incremental_filter(df: DataFrame, watermark_column: str, previous_watermark: str | None) -> DataFrame:
+def apply_incremental_filter(
+    df: DataFrame, watermark_column: str, previous_watermark: str | None
+) -> DataFrame:
     parsed = df.withColumn("_watermark_ts", to_timestamp(col(watermark_column)))
     if previous_watermark is None:
         return parsed

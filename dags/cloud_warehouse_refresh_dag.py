@@ -1,11 +1,10 @@
 from __future__ import annotations
 
-from datetime import datetime, timedelta
+from datetime import datetime, timedelta, timezone
 from pathlib import Path
 
 from airflow import DAG
 from airflow.operators.bash import BashOperator
-
 
 PROJECT_ROOT = Path(__file__).resolve().parents[1]
 
@@ -19,7 +18,7 @@ default_args = {
 with DAG(
     dag_id="modern_cloud_warehouse_daily_refresh",
     default_args=default_args,
-    start_date=datetime(2026, 1, 1),
+    start_date=datetime(2026, 1, 1, tzinfo=timezone.utc),
     schedule="30 4 * * *",
     catchup=False,
     tags=["snowflake", "dbt", "finance", "marketing"],
@@ -49,4 +48,10 @@ with DAG(
         bash_command=f"cd {PROJECT_ROOT / 'dbt'} && dbt build",
     )
 
-    generate_extracts >> pyspark_incremental_elt >> data_quality >> dbt_source_freshness >> dbt_build
+    (
+        generate_extracts
+        >> pyspark_incremental_elt
+        >> data_quality
+        >> dbt_source_freshness
+        >> dbt_build
+    )
